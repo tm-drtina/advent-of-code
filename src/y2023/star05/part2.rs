@@ -6,7 +6,9 @@ pub fn run(input: &str) -> Result<u64> {
     let puzzle: Puzzle = input.parse()?;
     puzzle
         .initial_seeds
-        .chunks_exact(2)
+        .as_chunks::<2>()
+        .0
+        .iter()
         .map(|a| a[0]..a[0] + a[1])
         .map(|s| puzzle.min_by_map(s))
         .min()

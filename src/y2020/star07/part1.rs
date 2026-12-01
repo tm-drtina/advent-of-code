@@ -32,6 +32,7 @@ pub fn run(input: &str) -> i32 {
             .iter()
             .flat_map(|str| map.get(str).unwrap_or(&empty_set))
             .collect();
+        #[allow(clippy::unnecessary_fold)]
         if !new.iter().fold(false, |acc, str| set.insert(str) || acc) {
             break;
         }

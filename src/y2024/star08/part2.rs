@@ -48,7 +48,7 @@ impl Antennas {
             if collection.len() > 1 {
                 antinodes.extend(collection);
             }
-            for (&a, &b) in collection.iter().tuple_combinations() {
+            for [&a, &b] in collection.iter().array_combinations() {
                 for point in self.point_iter(a, b).chain(self.point_iter(b, a)) {
                     antinodes.insert(point);
                 }

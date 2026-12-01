@@ -188,8 +188,8 @@ impl AlignedSensor {
     pub(super) fn largest_distance(&self) -> usize {
         self.distances
             .iter()
-            .tuple_combinations()
-            .map(|(d1, d2)| {
+            .array_combinations()
+            .map(|[d1, d2]| {
                 ((d1.0 - d2.0).abs() + (d1.1 - d2.1).abs() + (d1.2 - d2.2).abs()) as usize
             })
             .max()

@@ -37,7 +37,7 @@ impl FromStr for Snafu {
         let mut mult = 1;
         for b in s.bytes().rev() {
             let curr = match b {
-                b'2' | b'1' | b'0' => (b - b'0') as Value,
+                b'0'..=b'2' => (b - b'0') as Value,
                 b'-' => -1,
                 b'=' => -2,
                 _ => bail!("Invalid format"),

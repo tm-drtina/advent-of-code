@@ -17,8 +17,8 @@ pub fn run(input: &str) -> u64 {
 
     let mut connections = points
         .iter()
-        .tuple_combinations()
-        .map(|(a, b)| (a.euclidean_distance(b), *a, *b))
+        .array_combinations()
+        .map(|[a, b]| (a.euclidean_distance(b), *a, *b))
         .collect::<Vec<_>>();
 
     connections.sort_unstable_by(|(d1, _, _), (d2, _, _)| d1.partial_cmp(d2).unwrap());
