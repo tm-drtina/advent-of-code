@@ -41,11 +41,7 @@ impl Tile {
         }
 
         let other = self.right_line();
-        if line == other || line_reversed == other {
-            return true;
-        }
-
-        false
+        line == other || line_reversed == other
     }
 }
 

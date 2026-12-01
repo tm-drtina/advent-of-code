@@ -15,7 +15,8 @@
     clippy::similar_names,
     clippy::bool_to_int_with_if,
     clippy::missing_errors_doc,
-    clippy::struct_field_names
+    clippy::struct_field_names,
+    clippy::needless_range_loop
 )]
 
 #[cfg(test)]

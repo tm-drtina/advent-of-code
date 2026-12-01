@@ -10,8 +10,8 @@ pub fn run(input: &str) -> usize {
 
     numbers
         .iter()
-        .tuple_combinations()
-        .map(|(n1, n2)| {
+        .array_combinations()
+        .map(|[n1, n2]| {
             let mut res1 = n1.clone().add(n2.clone());
             res1.reduce();
             let m1 = res1.magnitude();

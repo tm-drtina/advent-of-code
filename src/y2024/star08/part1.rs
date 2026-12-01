@@ -56,7 +56,7 @@ impl Antennas {
         let mut antinodes = BTreeSet::<Point2D<usize>>::new();
 
         for collection in self.antennas.values() {
-            for (a, b) in collection.iter().tuple_combinations() {
+            for [a, b] in collection.iter().array_combinations() {
                 let x1 = (2 * a.x).checked_sub(b.x);
                 let y1 = (2 * a.y).checked_sub(b.y);
                 let x2 = (2 * b.x).checked_sub(a.x);
