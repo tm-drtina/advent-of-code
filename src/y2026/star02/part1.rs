@@ -1,12 +1,12 @@
 #[derive(Debug, PartialEq, Eq, PartialOrd, Ord, Clone, Copy)]
 #[repr(u8)]
-enum Waypoint {
-    Red = 0,
+pub(super) enum Waypoint {
     Orange = 1,
     Yellow = 2,
     Green = 3,
     Blue = 4,
     Violet = 5,
+    Red = 6,
 }
 impl From<char> for Waypoint {
     fn from(value: char) -> Self {
@@ -21,13 +21,23 @@ impl From<char> for Waypoint {
         }
     }
 }
+impl Waypoint {
+    fn dist(self, next: Self) -> usize {
+        if next > self {
+            (next as u8 - self as u8) as usize
+        } else {
+            (6 + next as u8 - self as u8) as usize
+        }
+    }
+
+    pub(super) fn path_dist(iter: impl Iterator<Item = Self>) -> usize {
+        iter.fold((0, Waypoint::Red), |(dist, curr), next| {
+            (dist + curr.dist(next), next)
+        })
+        .0
+    }
+}
 
 pub fn run(input: &str) -> usize {
-    input.trim().chars().map(Waypoint::from).fold((0, Waypoint::Red), |(dist, curr), next| {
-        if next > curr {
-            (dist + (next as u8 - curr as u8) as usize, next)
-        } else {
-            (dist + (6 + next as u8 - curr as u8) as usize, next)
-        }
-    }).0
+    Waypoint::path_dist(input.trim().chars().map(Waypoint::from))
 }
