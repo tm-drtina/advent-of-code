@@ -23,7 +23,7 @@ impl From<u8> for Color {
     }
 }
 
-struct Barcode(Vec<Color>);
+pub(super) struct Barcode(Vec<Color>);
 impl From<&str> for Barcode {
     fn from(s: &str) -> Self {
         Self(s.bytes().map(Color::from).collect())
@@ -31,11 +31,11 @@ impl From<&str> for Barcode {
 }
 
 impl Barcode {
-    fn len(&self) -> usize {
+    pub fn len(&self) -> usize {
         self.0.len()
     }
 
-    fn is_repeating(&self, n: usize) -> bool {
+    pub fn is_repeating(&self, n: usize) -> bool {
         let mut pattern = Vec::new();
         pattern.resize(n, Color::Any);
 
