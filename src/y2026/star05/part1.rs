@@ -4,7 +4,7 @@ use std::str::FromStr;
 use anyhow::{Result, anyhow};
 
 #[derive(Debug, Clone, Copy)]
-enum Button {
+pub(super) enum Button {
     Append(u32),
     Multiply(u32),
     Divide(u32),
@@ -30,7 +30,7 @@ impl FromStr for Button {
     }
 }
 impl Button {
-    fn apply(self, val: u32) -> u32 {
+    pub(super) fn apply(self, val: u32) -> u32 {
         match self {
             Button::Append(i) => val * 10 + i,
             Button::Multiply(i) => val * i,
