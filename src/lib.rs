@@ -58,7 +58,17 @@ macro_rules! into_result_impl {
         into_result_impl!($($types, )+);
     };
 }
-into_result_impl!(u32, u64, usize, i32, i64, isize, String);
+into_result_impl!(
+    u32,
+    u64,
+    usize,
+    i32,
+    i64,
+    isize,
+    String,
+    utils::point::Point2D<usize>,
+    utils::point::Point2D<isize>
+);
 
 #[macro_export]
 macro_rules! aoc_test_case {

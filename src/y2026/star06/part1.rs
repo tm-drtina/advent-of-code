@@ -2,12 +2,12 @@ use std::collections::{HashMap, HashSet};
 
 use num::integer::Roots;
 
-struct Map {
-    size: usize,
-    values: Vec<Vec<u32>>,
+pub(super) struct Map {
+    pub(super) size: usize,
+    pub(super) values: Vec<Vec<u32>>,
 }
 impl Map {
-    fn new(input: &str) -> Self {
+    pub(super) fn new(input: &str) -> Self {
         Self::from_edges(&Self::parse_edges(input))
     }
 
