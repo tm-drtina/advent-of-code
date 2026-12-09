@@ -1,7 +1,7 @@
-struct Puzzle {
+pub(super) struct Puzzle {
     seed: &'static str,
-    start: usize,
-    length: usize,
+    pub(super) start: usize,
+    pub(super) length: usize,
 }
 impl From<&'static str> for Puzzle {
     fn from(value: &'static str) -> Self {
@@ -30,7 +30,7 @@ impl From<&'static str> for Puzzle {
     }
 }
 impl Puzzle {
-    fn char_at(&self, n: usize) -> char {
+    pub(super) fn char_at(&self, n: usize) -> char {
         if n <= self.seed.len() {
             return self.seed.chars().nth(n - 1).unwrap();
         }
