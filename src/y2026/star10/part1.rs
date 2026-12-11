@@ -3,9 +3,9 @@ use std::collections::HashSet;
 use crate::utils::map::Map;
 use crate::utils::point::Point2D;
 
-type Point = Point2D<usize>;
+pub(super) type Point = Point2D<usize>;
 
-enum Tile {
+pub(super) enum Tile {
     Path,
     Crystal,
     Robot,
@@ -23,9 +23,9 @@ impl From<char> for Tile {
     }
 }
 
-struct Puzzle {
-    map: Map<Tile>,
-    robots: Vec<Point>,
+pub(super) struct Puzzle {
+    pub(super) map: Map<Tile>,
+    pub(super) robots: Vec<Point>,
 }
 impl From<&str> for Puzzle {
     fn from(value: &str) -> Self {
