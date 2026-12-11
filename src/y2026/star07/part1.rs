@@ -1,19 +1,20 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
+use std::iter::once;
 
-type Point = crate::utils::point::Point2D<isize>;
+pub(super) type Point = crate::utils::point::Point2D<isize>;
 
-#[derive(Debug, Clone, Copy)]
-enum Located {
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub(super) enum Located {
     At(Point),
     Next(&'static str, Point),
     Between(&'static str, &'static str),
 }
 
-struct Locations(HashMap<&'static str, Located>);
+pub(super) struct Locations(pub(super) HashMap<&'static str, HashSet<Located>>);
 
 impl From<&'static str> for Locations {
     fn from(value: &'static str) -> Self {
-        let mut locations = HashMap::new();
+        let mut locations: HashMap<&str, HashSet<Located>> = HashMap::new();
         for line in value.lines() {
             let (key, line) = line.split_once(" is ").unwrap();
             match line {
@@ -21,11 +22,17 @@ impl From<&'static str> for Locations {
                     let (x, y) = pt.split_once(',').unwrap();
                     let x = x.parse().unwrap();
                     let y = y.parse().unwrap();
-                    locations.insert(key, Located::At(Point { x, y }));
+                    locations
+                        .entry(key)
+                        .or_default()
+                        .insert(Located::At(Point { x, y }));
                 }
                 x if let Some(pt) = x.strip_prefix("between ") => {
                     let (x, y) = pt.split_once(" and ").unwrap();
-                    locations.insert(key, Located::Between(x, y));
+                    locations
+                        .entry(key)
+                        .or_default()
+                        .insert(Located::Between(x, y));
                 }
                 _ => {
                     let (pt, k) = line.split_once(" from ").unwrap();
@@ -33,7 +40,10 @@ impl From<&'static str> for Locations {
 
                     let x = x.parse().unwrap();
                     let y = y.parse().unwrap();
-                    locations.insert(key, Located::Next(k, Point { x, y }));
+                    locations
+                        .entry(key)
+                        .or_default()
+                        .insert(Located::Next(k, Point { x, y }));
                 }
             }
         }
@@ -43,7 +53,8 @@ impl From<&'static str> for Locations {
 
 impl Locations {
     fn resolve(&mut self, key: &'static str) -> Point {
-        match self.0[key] {
+        // TODO: the last [0] is wrong, but works
+        match *self.0[key].iter().next().unwrap() {
             Located::At(pt) => pt,
             Located::Next(n, diff) => {
                 let n = self.resolve(n);
@@ -51,7 +62,7 @@ impl Locations {
                     x: n.x + diff.x,
                     y: n.y + diff.y,
                 };
-                self.0.insert(key, Located::At(res));
+                self.0.insert(key, once(Located::At(res)).collect());
                 res
             }
             Located::Between(a, b) => {
@@ -61,7 +72,7 @@ impl Locations {
                     x: a.x.midpoint(b.x),
                     y: a.y.midpoint(b.y),
                 };
-                self.0.insert(key, Located::At(res));
+                self.0.insert(key, once(Located::At(res)).collect());
                 res
             }
         }

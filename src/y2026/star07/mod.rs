@@ -1,5 +1,5 @@
 pub mod part1;
-// pub mod part2;
+pub mod part2;
 
 #[cfg(test)]
 mod tests {
@@ -20,10 +20,12 @@ mod tests {
         ),
     );
 
-    /*aoc_test_suite!(
+    aoc_test_suite!(
         super::part2::run,
-        (part2_main, 369, include_str!("input.txt")),
-        (part2_example1, 3, include_str!("input.example1.txt")),
-        (part2_example2, 6, include_str!("input.example2.txt")),
-    );*/
+        (
+            part2_main,
+            Point2D { x: 16335, y: 17193 },
+            include_str!("input.txt")
+        ),
+    );
 }
