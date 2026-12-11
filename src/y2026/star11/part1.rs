@@ -1,18 +1,18 @@
 #[derive(Debug, Clone, Copy)]
-enum Operation {
+pub(super) enum Operation {
     Add(isize),
     SubFrom(isize),
 }
 #[derive(Debug, Clone, Copy)]
-enum Condition {
+pub(super) enum Condition {
     GT(isize),
     LT(isize),
     Any,
 }
 
-struct Instruction {
-    op: Operation,
-    condition: Condition,
+pub(super) struct Instruction {
+    pub(super) op: Operation,
+    pub(super) condition: Condition,
 }
 
 impl From<&str> for Instruction {
@@ -41,7 +41,7 @@ impl From<&str> for Instruction {
     }
 }
 impl Condition {
-    fn check(self, acc: isize) -> bool {
+    pub(super) fn check(self, acc: isize) -> bool {
         match self {
             Condition::GT(n) => acc > n,
             Condition::LT(n) => acc < n,
