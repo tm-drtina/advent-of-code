@@ -3,7 +3,7 @@ use crate::utils::point::{Dir, Point2D};
 
 type Point = Point2D<usize>;
 
-static DIRS: [Dir; 4] = [Dir::Top, Dir::Right, Dir::Bottom, Dir::Left];
+pub(super) static DIRS: [Dir; 4] = [Dir::Top, Dir::Right, Dir::Bottom, Dir::Left];
 static TILES: [Tile; 6] = [
     Tile::Vertical,
     Tile::Horizontal,
@@ -14,7 +14,7 @@ static TILES: [Tile; 6] = [
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-enum Tile {
+pub(super) enum Tile {
     Obstruction,
     Damaged,
     Vertical,
@@ -66,7 +66,7 @@ impl Tile {
         }
     }
 
-    fn connects(self) -> [bool; 4] {
+    pub(super) fn connects(self) -> [bool; 4] {
         match self {
             Tile::Obstruction => [false, false, false, false],
             Tile::Damaged => [true, true, true, true],
@@ -84,14 +84,15 @@ impl Tile {
     }
 }
 
-struct Board(Map<Tile>);
+#[derive(Clone)]
+pub(super) struct Board(pub(super) Map<Tile>);
 impl From<&str> for Board {
     fn from(value: &str) -> Self {
         Self(Map::from_str(value, |ch, _, _| Tile::from(ch)))
     }
 }
 impl Board {
-    fn valid_values(&self, pt: Point) -> Vec<Tile> {
+    pub(super) fn valid_values(&self, pt: Point) -> Vec<Tile> {
         TILES
             .iter()
             .copied()
@@ -127,7 +128,7 @@ impl Board {
             .collect()
     }
 
-    fn resolve_simple(&mut self) -> bool {
+    pub(super) fn resolve_simple(&mut self) -> bool {
         let mut has_changed = false;
         loop {
             let updates: Vec<(Point, Tile)> = self
@@ -159,7 +160,7 @@ impl Board {
         has_changed
     }
 
-    fn total_time(&self) -> u64 {
+    pub(super) fn total_time(&self) -> u64 {
         self.0
             .iter_values()
             .map(|(pt, tile)| tile.print_time() * (1 + pt.y as u64 + 1000 * pt.x as u64))
