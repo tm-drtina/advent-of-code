@@ -1,3 +1,6 @@
+use std::cmp::Reverse;
+use std::collections::{BTreeSet, BinaryHeap};
+
 use crate::utils::point::Point2D;
 
 #[derive(Clone)]
@@ -128,6 +131,28 @@ impl<T> Map<T> {
             map,
             width: self.width,
             height: self.height,
+        }
+    }
+
+    pub fn bfs<M, Metadata>(&self, start: Point2D<usize>, start_meta: Metadata, mut step: M)
+    where
+        M: FnMut(Point2D<usize>, &Metadata, &T, Point2D<usize>) -> Option<Metadata>,
+        Metadata: Ord,
+    {
+        let mut visited = BTreeSet::<Point2D<usize>>::new();
+        let mut queue = BinaryHeap::<(Reverse<Metadata>, Point2D<usize>)>::new();
+        queue.push((Reverse(start_meta), start));
+
+        while let Some((meta, pt)) = queue.pop() {
+            visited.insert(pt);
+            for next in self.four_neighborhood(pt) {
+                if visited.contains(&next) {
+                    continue;
+                }
+                if let Some(new_meta) = step(pt, &meta.0, self.at(next), next) {
+                    queue.push((Reverse(new_meta), next));
+                }
+            }
         }
     }
 }
