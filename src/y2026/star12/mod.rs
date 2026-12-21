@@ -7,7 +7,7 @@ mod tests {
 
     aoc_test_suite!(
         super::part1::run,
-        (part1_main, 0, include_str!("input.txt"), 8),
+        (part1_main, 880280834374996, include_str!("input.txt"), 8),
         (part1_example1, 19472200, include_str!("input.example1.txt"), 8),
         (part1_example2, 40, include_str!("input.example1.txt"), 0),
     );

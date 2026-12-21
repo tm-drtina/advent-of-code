@@ -1,8 +1,16 @@
-use std::collections::BTreeMap;
-use std::collections::btree_map::Entry;
+use std::cmp::Reverse;
+use std::collections::{BTreeMap, BinaryHeap};
 
 use crate::utils::map::Map;
 use crate::utils::point::{Dir, Point2D};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Piece {
+    Acc,
+    Next,
+}
+type Node = (Piece, (Dir, usize));
+type Graph = BTreeMap<Node, Vec<(Node, usize)>>;
 
 struct Room {
     name: char,
@@ -139,104 +147,91 @@ impl Puzzle {
         kind: Merge,
         offset: usize,
     ) {
+        const SEAM_STEP: usize = 1;
         let dir1 = kind.dir_prev();
         let dir2 = kind.dir_next();
 
-        let mut connecting = Vec::new();
-        acc.retain(|path1, len| {
-            if path1.start.0 == dir1 || path1.end.0 == dir1 {
-                connecting.push((*path1, *len));
-                false
-            } else {
-                true
+        fn add_edge(graph: &mut Graph, a: Node, b: Node, len: usize) {
+            graph.entry(a).or_default().push((b, len));
+            graph.entry(b).or_default().push((a, len));
+        }
+
+        let mut graph = Graph::new();
+        for (path, &len) in acc.iter() {
+            add_edge(
+                &mut graph,
+                (Piece::Acc, path.start),
+                (Piece::Acc, path.end),
+                len,
+            );
+        }
+        for (path, &len) in p2 {
+            add_edge(
+                &mut graph,
+                (Piece::Next, path.start),
+                (Piece::Next, path.end),
+                len,
+            );
+        }
+        let seam: Vec<usize> = graph
+            .keys()
+            .filter(|(piece, (dir, _))| *piece == Piece::Acc && *dir == dir1)
+            .map(|(_, (_, index))| *index)
+            .filter(|index| graph.contains_key(&(Piece::Next, (dir2, *index))))
+            .collect();
+        for index in seam {
+            add_edge(
+                &mut graph,
+                (Piece::Acc, (dir1, index)),
+                (Piece::Next, (dir2, index)),
+                SEAM_STEP,
+            );
+        }
+
+        // Label on the merged piece's outer edge; None for openings on the seam.
+        let outer = |(piece, (dir, index)): Node| -> Option<(Dir, usize)> {
+            match piece {
+                Piece::Acc if dir == dir1 => None,
+                Piece::Acc => Some((dir, index)),
+                Piece::Next if dir == dir2 => None,
+                Piece::Next if dir == dir1 => Some((dir, index)),
+                Piece::Next => Some((dir, index + offset)),
             }
-        });
-        for (path1, len) in connecting {
-            let starts: Vec<((Dir, usize), usize)> = if path1.start.0 == dir1 {
-                p2.iter()
-                    .filter_map(|(path2, len2)| {
-                        // todo len + 1
-                        if path2.start == (dir2, path1.start.1) {
-                            Some((path2.end, *len2))
-                        } else if path2.end == (dir2, path1.start.1) {
-                            Some((path2.start, *len2))
-                        } else {
-                            None
-                        }
-                    })
-                    .map(|((dir, index), len)| {
-                        if dir == dir1 || dir == dir2 {
-                            ((dir, index), len)
-                        } else {
-                            ((dir, index + offset), len)
-                        }
-                    })
-                    .collect()
-            } else {
-                vec![(path1.start, 0)]
-            };
-            let ends: Vec<((Dir, usize), usize)> = if path1.end.0 == dir1 {
-                p2.iter()
-                    .filter_map(|(path2, len2)| {
-                        // todo len + 1
-                        if path2.start == (dir2, path1.end.1) {
-                            Some((path2.end, *len2))
-                        } else if path2.end == (dir2, path1.end.1) {
-                            Some((path2.start, *len2))
-                        } else {
-                            None
-                        }
-                    })
-                    .map(|((dir, index), len)| {
-                        if dir == dir1 || dir == dir2 {
-                            ((dir, index), len)
-                        } else {
-                            ((dir, index + offset), len)
-                        }
-                    })
-                    .collect()
-            } else {
-                vec![(path1.end, 0)]
-            };
-            for (start, l1) in starts {
-                for (end, l2) in ends.iter().copied() {
-                    let path = Path::new(start, end);
-                    let total = l1 + l2 + len;
-                    match acc.entry(path) {
-                        Entry::Vacant(e) => {
-                            e.insert(total);
-                        }
-                        Entry::Occupied(mut e) => {
-                            if *e.get() > total {
-                                e.insert(total);
-                            }
-                        }
-                    };
+        };
+
+        let mut result = BTreeMap::new();
+        for &source in graph.keys() {
+            let Some(from) = outer(source) else { continue };
+            let mut dist = BTreeMap::<Node, usize>::new();
+            let mut queue = BinaryHeap::from([Reverse((0usize, source))]);
+            while let Some(Reverse((d, node))) = queue.pop() {
+                if dist.contains_key(&node) {
+                    continue;
+                }
+                dist.insert(node, d);
+                for &(next, len) in &graph[&node] {
+                    if !dist.contains_key(&next) {
+                        queue.push(Reverse((d + len, next)));
+                    }
+                }
+            }
+            for (node, d) in dist {
+                if node == source {
+                    continue;
+                }
+                if let Some(to) = outer(node) {
+                    result.insert(Path::new(from, to), d);
                 }
             }
         }
-        acc.extend(p2.iter().filter_map(|(path2, &len2)| {
-            let start = match path2.start.0 {
-                x if x == dir2 => return None,
-                x if x == dir1 => path2.start,
-                x => (x, path2.start.1 + offset),
-            };
-            let end = match path2.end.0 {
-                x if x == dir2 => return None,
-                x if x == dir1 => path2.end,
-                x => (x, path2.end.1 + offset),
-            };
-            Some((Path::new(start, end), len2))
-        }));
+        *acc = result;
     }
 
     fn merge_row(&self, c: char, y: usize, i: usize) -> BTreeMap<Path, usize> {
-        eprintln!("merge_row: {c} {y} {i}");
         let prev = &self.memory[i - 1];
         let map = &self.rooms[&c].recursive;
         let mut acc = prev[map.at(Point2D { x: 0, y })].clone();
         for x in 1..map.width() {
-            eprintln!("mid row: {acc:?}");
             Self::merge(
                 &mut acc,
                 &prev[map.at(Point2D { x, y })],
@@ -254,10 +249,14 @@ impl Puzzle {
         let map = &self.rooms[&c].recursive;
 
         let mut acc = self.merge_row(c, 0, i);
-        eprintln!("row: {acc:?}");
         for y in 1..map.height() {
             let row = self.merge_row(c, y, i);
-            Self::merge(&mut acc, &row, Merge::Vertical, map.height().pow(i as u32 - 1) * y);
+            Self::merge(
+                &mut acc,
+                &row,
+                Merge::Vertical,
+                map.height().pow(i as u32 - 1) * y,
+            );
         }
 
         self.memory[i].insert(c, acc);
@@ -283,9 +282,13 @@ pub fn run(input: &str, recurse: usize) -> usize {
     puzzle.populate_cache(recurse);
     puzzle.compute_step(recurse + 1, 'T');
 
-    for (i, r) in puzzle.memory.iter().enumerate() {
-        eprintln!("{i}: {r:?}");
-    }
-
-    0
+    *puzzle.memory[recurse + 1][&'T']
+        .iter()
+        .filter(|(path, _len)| match (path.start.0, path.end.0) {
+            (Dir::Left, Dir::Right) | (Dir::Right, Dir::Left) => true,
+            _ => false,
+        })
+        .min_by_key(|(_path, len)| **len)
+        .unwrap()
+        .1
 }
