@@ -139,17 +139,17 @@ impl<T> Map<T> {
         M: FnMut(Point2D<usize>, &Metadata, &T, Point2D<usize>) -> Option<Metadata>,
         Metadata: Ord,
     {
-        let mut visited = BTreeSet::<Point2D<usize>>::new();
+        let mut visited = BTreeSet::<Point2D<usize>>::from([start]);
         let mut queue = BinaryHeap::<(Reverse<Metadata>, Point2D<usize>)>::new();
         queue.push((Reverse(start_meta), start));
 
         while let Some((meta, pt)) = queue.pop() {
-            visited.insert(pt);
             for next in self.four_neighborhood(pt) {
                 if visited.contains(&next) {
                     continue;
                 }
                 if let Some(new_meta) = step(pt, &meta.0, self.at(next), next) {
+                    visited.insert(pt);
                     queue.push((Reverse(new_meta), next));
                 }
             }

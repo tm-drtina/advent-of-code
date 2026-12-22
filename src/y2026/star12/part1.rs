@@ -151,6 +151,7 @@ impl Puzzle {
         let dir1 = kind.dir_prev();
         let dir2 = kind.dir_next();
 
+        #[allow(clippy::items_after_statements)]
         fn add_edge(graph: &mut Graph, a: Node, b: Node, len: usize) {
             graph.entry(a).or_default().push((b, len));
             graph.entry(b).or_default().push((a, len));
@@ -284,10 +285,7 @@ pub fn run(input: &str, recurse: usize) -> usize {
 
     *puzzle.memory[recurse + 1][&'T']
         .iter()
-        .filter(|(path, _len)| match (path.start.0, path.end.0) {
-            (Dir::Left, Dir::Right) | (Dir::Right, Dir::Left) => true,
-            _ => false,
-        })
+        .filter(|(path, _len)| matches!((path.start.0, path.end.0), (Dir::Left, Dir::Right) | (Dir::Right, Dir::Left)))
         .min_by_key(|(_path, len)| **len)
         .unwrap()
         .1
